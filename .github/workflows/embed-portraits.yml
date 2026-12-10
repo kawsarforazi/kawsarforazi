@@ -22,7 +22,7 @@ jobs:
               ('Ug2026', 'kawsarforazi'), ('ug2026', 'kawsarforazi'), ('kf2026', 'kawsarforazi'),
               ('UG2026', 'KF2026'), ('turn_curiosity_into_impact()', 'build_practical_products()'),
               ('turn_curiosity_into_code()', 'build_practical_products()'),
-              ('>197<', '>209<'), ('197 contributions', '209 contributions'), ('>202<', '>209<'),
+              ('>197<', '>210<'), ('197 contributions', '210 contributions'), ('>202<', '>210<'),
               ('TOPMATE', 'PROFILE'), ('Topmate', 'Profile'),
               ('Connect &amp; exchange ideas', 'facebook.com/kawsarforazi0'),
               ('Connect & exchange ideas', 'facebook.com/kawsarforazi0'),
@@ -63,7 +63,7 @@ jobs:
                          '<text x="%.1f" y="%.1f" font-family="Arial, sans-serif" font-size="27" font-weight="bold" fill="#ffffff" text-anchor="middle">%s</text></g>') % (x-64, y-30, colour, x-41, y+2, glyph)
               j = text.rfind('</svg>')
               return text[:j] + overlay + text[j:]
-          jobs = [('hero', coat, 0.70, 0.09), ('about-life', hoodie, None, 0), ('stack', None, None, 0), ('id-dashboard', hoodie, None, 0), ('connect', shirt, 0.72, 0.10)]
+          jobs = [('hero', coat, 0.70, 0.09), ('about-life', hoodie, None, 0), ('stack', None, None, 0), ('id-dashboard', hoodie, None, 0), ('connect', shirt, 1.18, -0.02)]
           for base, uri, scale, up in jobs:
               text = (root/'assets'/(base + '-v8.svg')).read_text()
               for old, new in repl:
@@ -79,11 +79,11 @@ jobs:
               if base == 'connect':
                   text = icon_overlay(text, 'Facebook', 'f', '#1877f2')
                   text = icon_overlay(text, 'Email', '&#9993;', '#ea4335')
-              (root/'assets'/(base + '-v14.svg')).write_text(text)
+              (root/'assets'/(base + '-v15.svg')).write_text(text)
           readme = root/'README.md'
           text = readme.read_text()
-          for old in ('-v13.svg?v=13', '-v12.svg?v=12', '-v11.svg?v=11', '-v10.svg?v=10', '-v9.svg?v=9', '-v8.svg?v=8'):
-              text = text.replace(old, '-v14.svg?v=14')
+          for old in ('-v14.svg?v=14', '-v13.svg?v=13', '-v12.svg?v=12', '-v11.svg?v=11', '-v10.svg?v=10', '-v9.svg?v=9', '-v8.svg?v=8'):
+              text = text.replace(old, '-v15.svg?v=15')
           text = re.sub(r'^.*kawsar-forazi-(coat|hoodie|shirt)[^\n]*\.jpg.*\n', '', text, flags=re.M)
           readme.write_text(text)
           upd = root/'UPDATE.md'
@@ -95,5 +95,5 @@ jobs:
           git config user.name 'github-actions[bot]'
           git config user.email '41898282+github-actions[bot]@users.noreply.github.com'
           git add -A
-          git diff --cached --quiet || git commit -m 'Final portrait polish and Facebook handle'
+          git diff --cached --quiet || git commit -m 'Enlarge connect portrait'
           git push
