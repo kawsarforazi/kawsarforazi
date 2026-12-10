@@ -1,12 +1,11 @@
 <p align="center">
-  <img src="./assets/hero.svg?v=5" width="100%" alt="Hi, I'm Kawsar Forazi — Founder of Oentrix, Cumilla, Bangladesh. Building websites, AI tools and student utilities." />
+  <img src="./assets/hero.svg?v=6" width="100%" alt="Hi, I'm Kawsar Forazi — Founder of Oentrix, Cumilla, Bangladesh. Building websites, AI tools and student utilities." />
 </p>
 
-<p align="center"><img src="./assets/kawsar-forazi-coat-portrait-full.jpg" width="340" alt="Kawsar Forazi in a professional coat portrait" /></p>
 
-<img src="./assets/about-life.svg?v=5" width="100%" alt="Business websites, AI tools and student utilities." />
+<img src="./assets/about-life.svg?v=6" width="100%" alt="Business websites, AI tools and student utilities." />
 
-<img src="./assets/stack.svg?v=5" width="100%" alt="My stack: TypeScript, JavaScript, HTML5 and CSS3." />
+<img src="./assets/stack.svg?v=6" width="100%" alt="My stack: TypeScript, JavaScript, HTML5 and CSS3." />
 
 ### Things I've built
 
@@ -19,13 +18,11 @@
 | [**filpstudy**](https://github.com/kawsarforazi/filpstudy) | filpstudy — a study utility for students | Student utility |
 | [**Oentrix organisation**](https://github.com/oentrix) | The Oentrix organisation on GitHub | Organisation |
 
-<img src="./assets/id-dashboard.svg?v=5" width="100%" alt="Kawsar Forazi's builder ID and public dashboard." />
+<img src="./assets/id-dashboard.svg?v=6" width="100%" alt="Kawsar Forazi's builder ID and public dashboard." />
 
-<p align="center"><img src="./assets/kawsar-forazi-hoodie-portrait.jpg" width="340" alt="Kawsar Forazi in a black hoodie portrait" /></p>
 
-<img src="./assets/connect.svg?v=5" width="100%" alt="Let's build what's next. Connect with Kawsar Forazi using the links below." />
+<img src="./assets/connect.svg?v=6" width="100%" alt="Let's build what's next. Connect with Kawsar Forazi using the links below." />
 
-<p align="center"><img src="./assets/kawsar-forazi-shirt-portrait.jpg" width="340" alt="Kawsar Forazi in a smart casual shirt portrait" /></p>
 
 <p align="center">
   <a href="https://www.facebook.com/kawsarforazi0"><img src="https://cdn.simpleicons.org/facebook/247bff" width="38" height="38" alt="Facebook" /></a> &nbsp;
