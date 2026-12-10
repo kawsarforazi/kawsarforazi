@@ -15,14 +15,14 @@ jobs:
           root = pathlib.Path('.')
           def data_uri(name):
               return 'data:image/png;base64,' + base64.b64encode((root/'assets'/name).read_bytes()).decode()
-          coat = data_uri('kawsar-forazi-coat-nobg-fixed.png')
+          coat = data_uri('kawsar-forazi-coat-portrait-full-Photoroom.png')
           hoodie = data_uri('kawsar-forazi-hoodie-nobg.png')
-          shirt = data_uri('kawsar-forazi-shirt-nobg.png')
+          shirt = data_uri('kawsar-forazi-simple-nobg.png')
           repl = [
               ('Ug2026', 'kawsarforazi'), ('ug2026', 'kawsarforazi'), ('kf2026', 'kawsarforazi'),
               ('UG2026', 'KF2026'), ('turn_curiosity_into_impact()', 'build_practical_products()'),
               ('turn_curiosity_into_code()', 'build_practical_products()'),
-              ('>197<', '>204<'), ('197 contributions', '204 contributions'), ('>202<', '>204<'),
+              ('>197<', '>207<'), ('197 contributions', '207 contributions'), ('>202<', '>207<'),
               ('TOPMATE', 'PROFILE'), ('Topmate', 'Profile'),
               ('UG / BUILDER PASS', 'KF / BUILDER PASS'), ('0510', '2026'),
               ('SDE @ AMAZON', 'FOUNDER @ OENTRIX'), ('BENGALURU / INDIA', 'CUMILLA / BANGLADESH'),
@@ -84,11 +84,11 @@ jobs:
               if base == 'connect':
                   text = icon_overlay(text, 'Facebook', 'f', '#1877f2')
                   text = icon_overlay(text, 'Email', '&#9993;', '#ea4335')
-              (root/'assets'/(base + '-v11.svg')).write_text(text)
+              (root/'assets'/(base + '-v12.svg')).write_text(text)
           readme = root/'README.md'
           text = readme.read_text()
-          for old in ('-v10.svg?v=10', '-v9.svg?v=9', '-v8.svg?v=8'):
-              text = text.replace(old, '-v11.svg?v=11')
+          for old in ('-v11.svg?v=11', '-v10.svg?v=10', '-v9.svg?v=9', '-v8.svg?v=8'):
+              text = text.replace(old, '-v12.svg?v=12')
           text = re.sub(r'^.*kawsar-forazi-(coat|hoodie|shirt)[^\n]*\.jpg.*\n', '', text, flags=re.M)
           readme.write_text(text)
           upd = root/'UPDATE.md'
@@ -100,5 +100,5 @@ jobs:
           git config user.name 'github-actions[bot]'
           git config user.email '41898282+github-actions[bot]@users.noreply.github.com'
           git add -A
-          git diff --cached --quiet || git commit -m 'Resize portraits and fix connect icons'
+          git diff --cached --quiet || git commit -m 'Place final portraits and fix connect icons'
           git push
