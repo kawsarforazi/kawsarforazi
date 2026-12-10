@@ -1,0 +1,78 @@
+name: Embed portraits
+on:
+  workflow_dispatch:
+permissions:
+  contents: write
+jobs:
+  embed:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - name: Embed portraits and fix leftovers
+        run: |
+          python3 - <<'PY'
+          import base64, re, pathlib
+          root = pathlib.Path('.')
+          def data_uri(name):
+              return 'data:image/jpeg;base64,' + base64.b64encode((root/'assets'/name).read_bytes()).decode()
+          coat = data_uri('kawsar-forazi-coat-portrait-full.jpg')
+          hoodie = data_uri('kawsar-forazi-hoodie-portrait.jpg')
+          shirt = data_uri('kawsar-forazi-shirt-portrait.jpg')
+          repl = [
+              ('UG / BUILDER PASS', 'KF / BUILDER PASS'),
+              ('UG/BUILDER PASS', 'KF / BUILDER PASS'),
+              ('UG-0510', 'KF-2026'),
+              ('0510', '2026'),
+              ('SDE @ AMAZON', 'FOUNDER @ OENTRIX'),
+              ('SDE @ Amazon', 'Founder @ Oentrix'),
+              ('BENGALURU / INDIA', 'CUMILLA / BANGLADESH'),
+              ('Bengaluru / India', 'Cumilla / Bangladesh'),
+              ('BENGALURU', 'CUMILLA'),
+              ('Bengaluru', 'Cumilla'),
+              ('UG0510', '@kawsarforazi'),
+              ('Ug0510', 'kawsarforazi'),
+              ('ug0510', 'kawsarforazi'),
+              ('Udit Gupta', 'Kawsar Forazi'),
+              ('UDIT GUPTA', 'KAWSAR FORAZI'),
+              ('Amazon', 'Oentrix'),
+              ('AMAZON', 'OENTRIX'),
+              ('professional-resume-builder', 'OTX-PromptLab'),
+              ('CS-Council-Website', 'Oentrix-StudyMode'),
+              ('CurrencyConverter', 'Zartashi-AI'),
+              ('Gemini-Clone', 'filpstudy'),
+              ('>BUILD.<', '><'),
+              ('>PRACTICAL.<', '><'),
+          ]
+          targets = {
+              'assets/hero.svg': coat,
+              'assets/about-life.svg': hoodie,
+              'assets/id-dashboard.svg': hoodie,
+              'assets/connect.svg': shirt,
+          }
+          for path, uri in targets.items():
+              p = root/path
+              s = p.read_text()
+              for a, b in repl:
+                  s = s.replace(a, b)
+              s = re.sub(r'★\s*\d+', '★', s)
+              s = re.sub(r'href="[^"]*kawsar-forazi-(coat-portrait-full|hoodie-portrait|shirt-portrait)\.jpg"', 'href="' + uri + '"', s)
+              s = re.sub(r'xlink:href="[^"]*kawsar-forazi-(coat-portrait-full|hoodie-portrait|shirt-portrait)\.jpg"', 'xlink:href="' + uri + '"', s)
+              p.write_text(s)
+          for path in ['assets/stack.svg']:
+              p = root/path
+              s = p.read_text()
+              for a, b in repl:
+                  s = s.replace(a, b)
+              p.write_text(s)
+          readme = root/'README.md'
+          lines = [l for l in readme.read_text().splitlines() if 'kawsar-forazi-coat-portrait-full.jpg' not in l and 'kawsar-forazi-hoodie-portrait.jpg' not in l and 'kawsar-forazi-shirt-portrait.jpg' not in l]
+          text = '\n'.join(lines).replace('?v=5', '?v=6') + '\n'
+          readme.write_text(text)
+          PY
+      - name: Commit changes
+        run: |
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git add -A
+          git diff --cached --quiet || git commit -m "Embed portraits in SVG sections and remove template leftovers"
+          git push
