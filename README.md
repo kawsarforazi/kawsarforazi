@@ -21,11 +21,11 @@
 
 <img src="./assets/id-dashboard.svg?v=5" width="100%" alt="Kawsar Forazi's builder ID and public dashboard." />
 
-<p align="center"><img src="./assets/kawsar-forazi-shirt-portrait.jpg" width="340" alt="Kawsar Forazi in a smart casual shirt portrait" /></p>
+<p align="center"><img src="./assets/kawsar-forazi-hoodie-portrait.jpg" width="340" alt="Kawsar Forazi in a black hoodie portrait" /></p>
 
 <img src="./assets/connect.svg?v=5" width="100%" alt="Let's build what's next. Connect with Kawsar Forazi using the links below." />
 
-<p align="center"><img src="./assets/kawsar-forazi-hoodie-portrait.jpg" width="340" alt="Kawsar Forazi in a black hoodie portrait" /></p>
+<p align="center"><img src="./assets/kawsar-forazi-shirt-portrait.jpg" width="340" alt="Kawsar Forazi in a smart casual shirt portrait" /></p>
 
 <p align="center">
   <a href="https://www.facebook.com/kawsarforazi0"><img src="https://cdn.simpleicons.org/facebook/247bff" width="38" height="38" alt="Facebook" /></a> &nbsp;
