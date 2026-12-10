@@ -8,62 +8,53 @@ jobs:
     runs-on: ubuntu-latest
     steps:
       - uses: actions/checkout@v4
-      - name: Embed portraits and audit
+      - name: Embed transparent portraits and audit
         run: |
           python3 - <<'PY'
           import base64, re, pathlib
           root = pathlib.Path('.')
           def data_uri(name):
-              return 'data:image/jpeg;base64,' + base64.b64encode((root/'assets'/name).read_bytes()).decode()
-          coat = data_uri('kawsar-forazi-coat-portrait-full.jpg')
-          hoodie = data_uri('kawsar-forazi-hoodie-portrait.jpg')
-          shirt = data_uri('kawsar-forazi-shirt-portrait.jpg')
+              return 'data:image/png;base64,' + base64.b64encode((root/'assets'/name).read_bytes()).decode()
+          coat = data_uri('kawsar-forazi-coat-nobg.png')
+          hoodie = data_uri('kawsar-forazi-hoodie-nobg.png')
+          shirt = data_uri('kawsar-forazi-shirt-nobg.png')
           repl = [
-              ('UG2026', 'KF2026'), ('ug2026', 'kf2026'), ('UG / BUILDER PASS', 'KF / BUILDER PASS'),
-              ('UG-0510', 'KF-2026'), ('0510', '2026'),
-              ('SDE @ AMAZON', 'FOUNDER @ OENTRIX'), ('SDE @ Amazon', 'Founder @ Oentrix'), ('SDE', 'Founder'),
-              ('BENGALURU / INDIA', 'CUMILLA / BANGLADESH'), ('Bengaluru / India', 'Cumilla / Bangladesh'),
-              ('BENGALURU', 'CUMILLA'), ('Bengaluru', 'Cumilla'), ('INDIA', 'BANGLADESH'), ('India', 'Bangladesh'),
-              ('UG0510', '@kawsarforazi'), ('Ug0510', 'kawsarforazi'), ('ug0510', 'kawsarforazi'),
-              ('Udit Gupta', 'Kawsar Forazi'), ('UDIT GUPTA', 'KAWSAR FORAZI'), ('Udit', 'Kawsar'), ('UDIT', 'KAWSAR'),
-              ('Gupta', 'Forazi'), ('GUPTA', 'FORAZI'), ('Amazon', 'Oentrix'), ('AMAZON', 'OENTRIX'),
+              ('github.com/ug2026', 'github.com/kawsarforazi'), ('github.com/kf2026', 'github.com/kawsarforazi'),
+              ('ug2026', 'kawsarforazi'), ('UG2026', 'KF2026'), ('kf2026', 'kawsarforazi'),
+              ('turn_curiosity_into_impact()', 'build_practical_products()'),
+              ('turn_curiosity_into_code()', 'build_practical_products()'),
+              ('>197<', '>201<'), ('197 contributions', '201 contributions'), ('>199<', '>201<'),
+              ('UG / BUILDER PASS', 'KF / BUILDER PASS'), ('0510', '2026'),
+              ('SDE @ AMAZON', 'FOUNDER @ OENTRIX'), ('BENGALURU / INDIA', 'CUMILLA / BANGLADESH'),
+              ('UG0510', '@kawsarforazi'), ('ug0510', 'kawsarforazi'),
               ('professional-resume-builder', 'OTX-PromptLab'), ('CS-Council-Website', 'Oentrix-StudyMode'),
               ('CurrencyConverter', 'Zartashi-AI'), ('Gemini-Clone', 'filpstudy'),
-              ('BUILD.', ''), ('PRACTICAL.', ''), ('14 repos', '15 repos'), ('>14<', '>15<'),
-              ('02 OCT 2026', '10 DEC 2026'), ('MOST-STARRED', 'FEATURED REPOS'), ('MOST STARRED', 'FEATURED REPOS'),
-              ('Topmate', 'Email'), ('topmate', 'email'), ('LinkedIn', 'Facebook'), ('linkedin', 'facebook'),
-              ('turn_curiosity_into_code()', 'build_practical_products()'),
           ]
-          targets = {
-              'assets/hero-v7.svg': ('assets/hero-v8.svg', coat),
-              'assets/about-life-v7.svg': ('assets/about-life-v8.svg', hoodie),
-              'assets/id-dashboard-v7.svg': ('assets/id-dashboard-v8.svg', hoodie),
-              'assets/connect-v7.svg': ('assets/connect-v8.svg', shirt),
-              'assets/stack-v7.svg': ('assets/stack-v8.svg', None),
-          }
-          for src, (dst, uri) in targets.items():
-              p = root/src
-              if not p.exists():
-                  p = root/dst
-              s = p.read_text()
-              for a, b in repl:
-                  s = s.replace(a, b)
+          jobs = [('hero', coat), ('about-life', hoodie), ('stack', None), ('id-dashboard', hoodie), ('connect', shirt)]
+          for base, uri in jobs:
+              src = root/'assets'/(base + '-v8.svg')
+              text = src.read_text()
+              for old, new in repl:
+                  text = text.replace(old, new)
+              if base == 'id-dashboard':
+                  text = text.replace('>3<', '><').replace('>1<', '><')
               if uri:
-                  s = re.sub(r'(xlink:href|href)="(data:[^"]*|[^"]*kawsar-forazi-[^"]*\.jpg)"', lambda m: m.group(1) + '="' + uri + '"', s, count=1)
-              (root/dst).write_text(s)
-          update = root/'UPDATE.md'
-          if update.exists():
-              update.unlink()
+                  text, n = re.subn(r'(href|xlink:href)="data:image/[^"]+"', lambda m: m.group(1) + '="' + uri + '"', text, count=1)
+                  print(base, 'portrait replaced', n)
+              (root/'assets'/(base + '-v9.svg')).write_text(text)
           readme = root/'README.md'
-          lines = [l for l in readme.read_text().splitlines() if 'portrait-full.jpg' not in l and 'hoodie-portrait.jpg' not in l and 'shirt-portrait.jpg' not in l]
-          text = '\n'.join(lines).replace('-v7.svg', '-v8.svg')
-          text = re.sub(r'\?v=\d+', '?v=8', text) + '\n'
+          text = readme.read_text()
+          text = text.replace('-v8.svg?v=8', '-v9.svg?v=9')
+          text = re.sub(r'^.*kawsar-forazi-(coat|hoodie|shirt)[^\n]*\.jpg.*\n', '', text, flags=re.M)
           readme.write_text(text)
+          upd = root/'UPDATE.md'
+          if upd.exists():
+              upd.unlink()
           PY
       - name: Commit changes
         run: |
-          git config user.name "github-actions[bot]"
-          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git config user.name 'github-actions[bot]'
+          git config user.email '41898282+github-actions[bot]@users.noreply.github.com'
           git add -A
-          git diff --cached --quiet || git commit -m "Final audit: embed portraits, remove template leftovers"
+          git diff --cached --quiet || git commit -m 'Embed transparent portraits and finish audit'
           git push
