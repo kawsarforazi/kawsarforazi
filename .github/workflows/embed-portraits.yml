@@ -8,10 +8,10 @@ jobs:
     runs-on: ubuntu-latest
     steps:
       - uses: actions/checkout@v4
-      - name: Embed portraits and fix leftovers
+      - name: Embed portraits and audit
         run: |
           python3 - <<'PY'
-          import base64, re, pathlib
+          import base64, re, pathlib, shutil
           root = pathlib.Path('.')
           def data_uri(name):
               return 'data:image/jpeg;base64,' + base64.b64encode((root/'assets'/name).read_bytes()).decode()
@@ -25,48 +25,66 @@ jobs:
               ('0510', '2026'),
               ('SDE @ AMAZON', 'FOUNDER @ OENTRIX'),
               ('SDE @ Amazon', 'Founder @ Oentrix'),
+              ('SDE', 'Founder'),
               ('BENGALURU / INDIA', 'CUMILLA / BANGLADESH'),
               ('Bengaluru / India', 'Cumilla / Bangladesh'),
               ('BENGALURU', 'CUMILLA'),
               ('Bengaluru', 'Cumilla'),
+              ('INDIA', 'BANGLADESH'),
+              ('India', 'Bangladesh'),
               ('UG0510', '@kawsarforazi'),
               ('Ug0510', 'kawsarforazi'),
               ('ug0510', 'kawsarforazi'),
               ('Udit Gupta', 'Kawsar Forazi'),
               ('UDIT GUPTA', 'KAWSAR FORAZI'),
+              ('Udit', 'Kawsar'),
+              ('UDIT', 'KAWSAR'),
+              ('Gupta', 'Forazi'),
+              ('GUPTA', 'FORAZI'),
               ('Amazon', 'Oentrix'),
               ('AMAZON', 'OENTRIX'),
               ('professional-resume-builder', 'OTX-PromptLab'),
               ('CS-Council-Website', 'Oentrix-StudyMode'),
               ('CurrencyConverter', 'Zartashi-AI'),
               ('Gemini-Clone', 'filpstudy'),
-              ('>BUILD.<', '><'),
-              ('>PRACTICAL.<', '><'),
+              ('BUILD.', ''),
+              ('PRACTICAL.', ''),
+              ('14 repos', '15 repos'),
+              ('>181<', '>197<'),
+              ('181', '197'),
+              ('2023', '2026'),
+              ('Topmate', 'Email'),
+              ('topmate', 'email'),
+              ('LinkedIn', 'Facebook'),
+              ('linkedin', 'facebook'),
           ]
           targets = {
-              'assets/hero.svg': coat,
-              'assets/about-life.svg': hoodie,
-              'assets/id-dashboard.svg': hoodie,
-              'assets/connect.svg': shirt,
+              'assets/hero.svg': ('assets/hero-v7.svg', coat),
+              'assets/about-life.svg': ('assets/about-life-v7.svg', hoodie),
+              'assets/id-dashboard.svg': ('assets/id-dashboard-v7.svg', hoodie),
+              'assets/connect.svg': ('assets/connect-v7.svg', shirt),
+              'assets/stack.svg': ('assets/stack-v7.svg', None),
           }
-          for path, uri in targets.items():
-              p = root/path
+          for src, (dst, uri) in targets.items():
+              p = root/src
+              if not p.exists():
+                  p = root/dst
               s = p.read_text()
               for a, b in repl:
                   s = s.replace(a, b)
               s = re.sub(r'★\s*\d+', '★', s)
-              s = re.sub(r'href="[^"]*kawsar-forazi-(coat-portrait-full|hoodie-portrait|shirt-portrait)\.jpg"', 'href="' + uri + '"', s)
-              s = re.sub(r'xlink:href="[^"]*kawsar-forazi-(coat-portrait-full|hoodie-portrait|shirt-portrait)\.jpg"', 'xlink:href="' + uri + '"', s)
-              p.write_text(s)
-          for path in ['assets/stack.svg']:
-              p = root/path
-              s = p.read_text()
-              for a, b in repl:
-                  s = s.replace(a, b)
-              p.write_text(s)
+              if uri:
+                  s = re.sub(r'(xlink:href|href)="(data:[^"]*|[^"]*kawsar-forazi-[^"]*\.jpg)"', lambda m: m.group(1) + '="' + uri + '"', s, count=1)
+              (root/dst).write_text(s)
+          update = root/'UPDATE.md'
+          if update.exists():
+              update.unlink()
           readme = root/'README.md'
-          lines = [l for l in readme.read_text().splitlines() if 'kawsar-forazi-coat-portrait-full.jpg' not in l and 'kawsar-forazi-hoodie-portrait.jpg' not in l and 'kawsar-forazi-shirt-portrait.jpg' not in l]
-          text = '\n'.join(lines).replace('?v=5', '?v=6') + '\n'
+          lines = [l for l in readme.read_text().splitlines() if 'portrait-full.jpg' not in l and 'hoodie-portrait.jpg' not in l and 'shirt-portrait.jpg' not in l]
+          text = '\n'.join(lines)
+          for old, new in [('hero.svg', 'hero-v7.svg'), ('about-life.svg', 'about-life-v7.svg'), ('stack.svg', 'stack-v7.svg'), ('id-dashboard.svg', 'id-dashboard-v7.svg'), ('connect.svg', 'connect-v7.svg')]:
+              text = text.replace(old, new)
+          text = re.sub(r'\?v=\d+', '?v=7', text) + '\n'
           readme.write_text(text)
           PY
       - name: Commit changes
@@ -74,5 +92,5 @@ jobs:
           git config user.name "github-actions[bot]"
           git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
           git add -A
-          git diff --cached --quiet || git commit -m "Embed portraits in SVG sections and remove template leftovers"
+          git diff --cached --quiet || git commit -m "Audit profile, embed portraits in SVG slots, remove template leftovers"
           git push
