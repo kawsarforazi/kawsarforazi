@@ -15,22 +15,60 @@ jobs:
           root = pathlib.Path('.')
           def data_uri(name):
               return 'data:image/png;base64,' + base64.b64encode((root/'assets'/name).read_bytes()).decode()
-          coat = data_uri('kawsar-forazi-coat-nobg.png')
+          coat = data_uri('kawsar-forazi-coat-nobg-fixed.png')
           hoodie = data_uri('kawsar-forazi-hoodie-nobg.png')
           shirt = data_uri('kawsar-forazi-shirt-nobg.png')
           repl = [
               ('Ug2026', 'kawsarforazi'), ('ug2026', 'kawsarforazi'), ('kf2026', 'kawsarforazi'),
               ('UG2026', 'KF2026'), ('turn_curiosity_into_impact()', 'build_practical_products()'),
               ('turn_curiosity_into_code()', 'build_practical_products()'),
-              ('>197<', '>202<'), ('197 contributions', '202 contributions'), ('>201<', '>202<'),
+              ('>197<', '>204<'), ('197 contributions', '204 contributions'), ('>202<', '>204<'),
+              ('TOPMATE', 'PROFILE'), ('Topmate', 'Profile'),
               ('UG / BUILDER PASS', 'KF / BUILDER PASS'), ('0510', '2026'),
               ('SDE @ AMAZON', 'FOUNDER @ OENTRIX'), ('BENGALURU / INDIA', 'CUMILLA / BANGLADESH'),
               ('UG0510', '@kawsarforazi'), ('Ug0510', 'kawsarforazi'), ('ug0510', 'kawsarforazi'),
               ('professional-resume-builder', 'OTX-PromptLab'), ('CS-Council-Website', 'Oentrix-StudyMode'),
               ('CurrencyConverter', 'Zartashi-AI'), ('Gemini-Clone', 'filpstudy'),
           ]
-          jobs = [('hero', coat), ('about-life', hoodie), ('stack', None), ('id-dashboard', hoodie), ('connect', shirt)]
-          for base, uri in jobs:
+          def shrink(text, uri, scale, up):
+              i = text.find(uri)
+              if i < 0:
+                  return text
+              start = text.rfind('<image', 0, i)
+              end = text.find('/>', i)
+              if start < 0 or end < 0:
+                  return text
+              tag = text[start:end]
+              def num(name):
+                  m = re.search(name + r'="([\d.]+)"', tag)
+                  return float(m.group(1)) if m else None
+              x, y, w, h = num('x'), num('y'), num('width'), num('height')
+              print('image geometry', x, y, w, h)
+              if None in (x, y, w, h):
+                  return text
+              cx, cy = x + w/2, y + h/2 - up*h
+              tr = 'translate(%.1f %.1f) scale(%s) translate(%.1f %.1f)' % (cx, cy, scale, -cx, -cy)
+              if 'transform="' in tag:
+                  tag = tag.replace('transform="', 'transform="' + tr + ' ', 1)
+              else:
+                  tag = tag + ' transform="' + tr + '"'
+              return text[:start] + tag + text[end:]
+          def icon_overlay(text, label, glyph, colour):
+              m = re.search(r'<text[^>]*x="([\d.]+)"[^>]*y="([\d.]+)"[^>]*>(?:<tspan[^>]*>)?' + label, text)
+              if not m:
+                  m = re.search(r'<text[^>]*y="([\d.]+)"[^>]*x="([\d.]+)"[^>]*>(?:<tspan[^>]*>)?' + label, text)
+                  if not m:
+                      print('label not found', label)
+                      return text
+                  y, x = float(m.group(1)), float(m.group(2))
+              else:
+                  x, y = float(m.group(1)), float(m.group(2))
+              print('label', label, x, y)
+              overlay = ('<g><rect x="%.1f" y="%.1f" width="46" height="46" rx="11" fill="%s"/>'
+                         '<text x="%.1f" y="%.1f" font-family="Arial, sans-serif" font-size="27" font-weight="bold" fill="#ffffff" text-anchor="middle">%s</text></g>') % (x-64, y-30, colour, x-41, y+2, glyph)
+              return text.replace('</svg>', overlay + '</svg>', 1)
+          jobs = [('hero', coat, 0.82, 0.05), ('about-life', hoodie, None, 0), ('stack', None, None, 0), ('id-dashboard', hoodie, None, 0), ('connect', shirt, 0.74, 0.10)]
+          for base, uri, scale, up in jobs:
               text = (root/'assets'/(base + '-v8.svg')).read_text()
               for old, new in repl:
                   text = text.replace(old, new)
@@ -41,9 +79,16 @@ jobs:
                   if n == 0:
                       text, n = re.subn(r'(href|xlink:href)="data:image/[^"]+"', lambda m: m.group(1) + '="' + uri + '"', text, count=1)
                   print(base, 'portrait replaced', n)
-              (root/'assets'/(base + '-v10.svg')).write_text(text)
+                  if scale:
+                      text = shrink(text, uri, scale, up)
+              if base == 'connect':
+                  text = icon_overlay(text, 'Facebook', 'f', '#1877f2')
+                  text = icon_overlay(text, 'Email', '&#9993;', '#ea4335')
+              (root/'assets'/(base + '-v11.svg')).write_text(text)
           readme = root/'README.md'
-          text = readme.read_text().replace('-v9.svg?v=9', '-v10.svg?v=10').replace('-v8.svg?v=8', '-v10.svg?v=10')
+          text = readme.read_text()
+          for old in ('-v10.svg?v=10', '-v9.svg?v=9', '-v8.svg?v=8'):
+              text = text.replace(old, '-v11.svg?v=11')
           text = re.sub(r'^.*kawsar-forazi-(coat|hoodie|shirt)[^\n]*\.jpg.*\n', '', text, flags=re.M)
           readme.write_text(text)
           upd = root/'UPDATE.md'
@@ -55,5 +100,5 @@ jobs:
           git config user.name 'github-actions[bot]'
           git config user.email '41898282+github-actions[bot]@users.noreply.github.com'
           git add -A
-          git diff --cached --quiet || git commit -m 'Fix about portrait and finish audit'
+          git diff --cached --quiet || git commit -m 'Resize portraits and fix connect icons'
           git push
