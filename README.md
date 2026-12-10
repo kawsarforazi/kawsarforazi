@@ -1,11 +1,11 @@
 <p align="center">
-  <img src="./assets/hero-v7.svg?v=7" width="100%" alt="Hi, I'm Kawsar Forazi — Founder of Oentrix, Cumilla, Bangladesh. Building websites, AI tools and student utilities." />
+  <img src="./assets/hero-v8.svg?v=8" width="100%" alt="Hi, I'm Kawsar Forazi — Founder of Oentrix, Cumilla, Bangladesh. Building websites, AI tools and student utilities." />
 </p>
 
 
-<img src="./assets/about-life-v7.svg?v=7" width="100%" alt="Business websites, AI tools and student utilities." />
+<img src="./assets/about-life-v8.svg?v=8" width="100%" alt="Business websites, AI tools and student utilities." />
 
-<img src="./assets/stack-v7.svg?v=7" width="100%" alt="My stack: TypeScript, JavaScript, HTML5 and CSS3." />
+<img src="./assets/stack-v8.svg?v=8" width="100%" alt="My stack: TypeScript, JavaScript, HTML5 and CSS3." />
 
 ### Things I've built
 
@@ -18,10 +18,10 @@
 | [**filpstudy**](https://github.com/kawsarforazi/filpstudy) | filpstudy — a study utility for students | Student utility |
 | [**Oentrix organisation**](https://github.com/oentrix) | The Oentrix organisation on GitHub | Organisation |
 
-<img src="./assets/id-dashboard-v7.svg?v=7" width="100%" alt="Kawsar Forazi's builder ID and public dashboard." />
+<img src="./assets/id-dashboard-v8.svg?v=8" width="100%" alt="Kawsar Forazi's builder ID and public dashboard." />
 
 
-<img src="./assets/connect-v7.svg?v=7" width="100%" alt="Let's build what's next. Connect with Kawsar Forazi using the links below." />
+<img src="./assets/connect-v8.svg?v=8" width="100%" alt="Let's build what's next. Connect with Kawsar Forazi using the links below." />
 
 
 <p align="center">
